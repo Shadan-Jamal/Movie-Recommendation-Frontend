@@ -10,6 +10,11 @@ const prodBaseUrl = (import.meta.env.VITE_SERVER_URL_PROD || "").replace(
 
 const baseUrl = import.meta.env.DEV ? devBaseUrl : prodBaseUrl
 
+/**
+ * Builds an absolute (or proxied) API URL.
+ * Handles base URLs with or without a trailing slash, and paths with or
+ * without a leading slash, so "http://x:3001" + "description" works correctly.
+ */
 export function apiUrl(path: string): string {
   if (!baseUrl) {
     throw new Error(
@@ -18,10 +23,3 @@ export function apiUrl(path: string): string {
   }
   return `${baseUrl}/${path.replace(/^\/+/, "")}`
 }
-
-const config = {
-  omdb_api: import.meta.env.VITE_OMDB_API ?? "",
-  isProdBackendConfigured: Boolean(prodBaseUrl),
-}
-
-export default config

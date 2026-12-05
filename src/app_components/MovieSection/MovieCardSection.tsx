@@ -13,7 +13,7 @@ import { toast } from "sonner"
 import { useAppDispatch, useAppSelector } from "@/app/hooks"
 import { createMovies } from "@/app/features/movies/movieSlice"
 import { changeText, changeTextType } from "@/app/features/inputs/inputSlice"
-import config, { apiUrl } from "@/config/config"
+import { apiUrl } from "@/config/config"
 import type { Movie } from "@/types/movies_types"
 import MovieCard from "./MovieCard"
 import FilterOptions, { defaultFilters } from "./FilterOptions"
@@ -33,7 +33,7 @@ const loadPoster = async (id?: string): Promise<string> => {
   if (!id) return ""
   try {
     const response = await fetch(
-      `https://img.omdbapi.com/?apikey=${config.omdb_api}&i=${id}`,
+      apiUrl(`poster/${encodeURIComponent(id)}`),
     )
     const contentType = response.headers.get("content-type") ?? ""
     if (!response.ok || !contentType.startsWith("image/")) return ""
