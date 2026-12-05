@@ -1,3 +1,6 @@
+import type { Dispatch, SetStateAction } from "react"
+import { motion } from "motion/react"
+import { RotateCcw, Search, SlidersHorizontal, X } from "lucide-react"
 import {
   Select,
   SelectContent,
@@ -5,8 +8,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
-import { Input } from "@/components/ui/input";
-import { motion } from "motion/react";
 
 export const allGenres: string[] = [
   "All",
@@ -28,152 +29,203 @@ export const allGenres: string[] = [
   "Thriller",
   "TV Movie",
   "War",
-  "Western"
-];
-
-const years : string[] = [
-  "All",
-  "2021 - 2024",
-  "2016-2020",
-  "2011-2015",
-  "2001-2010",
-  "1996-2000",
-  "1990-1995",
+  "Western",
 ]
 
-const showOnly : string[] = [
-  "10",
-  "30",
-  "50",
-  "75",
-  "100",
+const yearOptions: { value: string; label: string }[] = [
+  { value: "2021-2025", label: "2021 – 2025" },
+  { value: "2016-2020", label: "2016 – 2020" },
+  { value: "2011-2015", label: "2011 – 2015" },
+  { value: "2006-2010", label: "2006 – 2010" },
+  { value: "2001-2005", label: "2001 – 2005" },
+  { value: "1996-2000", label: "1996 – 2000" },
+  { value: "1990-1995", label: "1990 – 1995" },
 ]
 
-type FilterOptionsProps = {
-  setFilters : React.Dispatch<React.SetStateAction<{
-      genre: string;
-      year: string;
-      title : string;
-      showOnly : string;
-    }>>,
-  filters : {
-    genre: string;
-    year: string;
-    title : string;
-    showOnly : string;
-  },
+const showOnlyOptions: { value: string; label: string }[] = [
+  { value: "10", label: "10 films" },
+  { value: "30", label: "30 films" },
+  { value: "50", label: "50 films" },
+  { value: "75", label: "75 films" },
+  { value: "100", label: "All results" },
+]
+
+export type MovieFilters = {
+  genre: string
+  year: string
+  title: string
+  showOnly: string
 }
 
-export default function FilterOptions({setFilters, filters} : FilterOptionsProps) {
-  
-  const handleGenre = (e : string) => {
-    setFilters({...filters, genre : e});
-  }
-  
-  const handleYear = (e : string) => {
-    setFilters({...filters, year :e});
+export const defaultFilters: MovieFilters = {
+  genre: "",
+  year: "",
+  title: "",
+  showOnly: "100",
+}
+
+type FilterOptionsProps = {
+  filters: MovieFilters
+  setFilters: Dispatch<SetStateAction<MovieFilters>>
+}
+
+const triggerClass =
+  "h-10 w-full min-w-0 gap-2 rounded-xl border border-white/[0.08] bg-white/[0.03] px-3 text-[13px] text-paper shadow-none transition-colors duration-200 hover:border-white/20 hover:bg-white/[0.05] focus-visible:border-gold-300/40 focus-visible:ring-0 data-[placeholder]:text-paper-dim/70 [&_svg]:text-paper-dim/60"
+
+const contentClass =
+  "max-h-[18rem] rounded-xl border border-white/10 bg-ink-800 p-1 text-paper shadow-2xl shadow-black/60"
+
+const itemClass =
+  "cursor-pointer rounded-lg px-2.5 py-2 text-[13px] text-paper-dim focus:bg-gold-300/10 focus:text-paper data-[highlighted]:bg-gold-300/10 data-[highlighted]:text-paper"
+
+export default function FilterOptions({
+  setFilters,
+  filters,
+}: FilterOptionsProps) {
+  const update = (patch: Partial<MovieFilters>) => {
+    setFilters((current) => ({ ...current, ...patch }))
   }
 
-  const handleTitle = (e : React.ChangeEvent<HTMLInputElement>) => {
-    setFilters({...filters, title : e.target.value})
-  }
+  const hasActiveFilters = Boolean(
+    filters.genre || filters.year || filters.title.trim(),
+  )
 
-  const handleShowOnly = (e : string) => {
-    setFilters({...filters, showOnly : e})
-  }
+  const yearLabel = yearOptions.find((option) => option.value === filters.year)
+    ?.label
+  const limitLabel = showOnlyOptions.find(
+    (option) => option.value === filters.showOnly,
+  )?.label
 
   return (
-    <motion.div 
-      initial={{ opacity: 0, y: 20 }}
+    <motion.div
+      initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.6, ease: "easeOut" }}
-      className="w-full md:min-w-[15em] max-w-[60em] lg:w-full grid grid-cols-3 grid-rows-2 place-content-center gap-2 md:flex md:flex-row md:justify-center md:items-center md:gap-4 p-3 md:p-6 bg-zinc-700/30 rounded-2xl border border-slate-500/30 backdrop-blur-sm"
+      transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+      className="w-full rounded-2xl border border-white/[0.07] bg-white/[0.02] p-2.5 backdrop-blur-sm sm:p-3"
     >
-      <div className="col-span-3 flex justify-center items-center gap-2">
-        <motion.div id="genres"
-          whileHover={{ scale: 1.02 }}
-          transition={{ duration: 0.2 }}
-          className="w-full md:w-auto"
-        >
-          <Select onValueChange={(e : string) => handleGenre(e)}>
-            <SelectTrigger className="w-full md:min-w-[15em] text-white placeholder:text-white/50 bg-zinc-700/50 border-2 border-white/30 rounded-xl hover:border-white/60 transition-all duration-300">
-              <SelectValue className="font-medium text-white placeholder:text-base" placeholder="Genres"/>
-            </SelectTrigger>
-            <SelectContent className="bg-zinc-700 max-h-[14em] md:max-h-[30em] border-2 border-white/30 rounded-xl">
-              {allGenres.map((genre,idx) => {
-                return <SelectItem 
-                  key={`${idx}`} 
-                  value={genre} 
-                  className="text-white text-xs font-medium hover:bg-zinc-600 focus:bg-zinc-600 cursor-pointer"
-                >
-                  {genre}
-                </SelectItem>
-              })
+      <div className="flex flex-col gap-2 lg:flex-row lg:items-center">
+        <div className="hidden shrink-0 items-center gap-2 pr-2 pl-1 text-[9px] uppercase tracking-[0.2em] text-faint lg:flex">
+          <SlidersHorizontal className="size-3.5" strokeWidth={1.75} />
+          Refine
+        </div>
+
+        <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-1">
+          <div className="min-w-0 sm:flex-1">
+            <Select
+              value={filters.genre || undefined}
+              onValueChange={(value) =>
+                update({ genre: value === "All" ? "" : value })
               }
-            </SelectContent>
-          </Select>
-        </motion.div>
+            >
+              <SelectTrigger className={triggerClass} aria-label="Filter by genre">
+                <SelectValue placeholder="All genres">
+                  {filters.genre || "All genres"}
+                </SelectValue>
+              </SelectTrigger>
+              <SelectContent className={contentClass}>
+                {allGenres.map((genre) => (
+                  <SelectItem
+                    key={genre}
+                    value={genre}
+                    className={itemClass}
+                  >
+                    {genre}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
 
-        <motion.div id="year"
-          whileHover={{ scale: 1.02 }}
-          transition={{ duration: 0.2 }}
-          className="w-full md:w-auto"
-        >
-          <Select onValueChange={(e) => handleYear(e)}>
-            <SelectTrigger className="w-full md:min-w-[15em] text-white placeholder:text-white/50 bg-zinc-700/50 border-2 border-white/30 rounded-xl hover:border-white/60 transition-all duration-300">
-              <SelectValue placeholder="Year"/>
-            </SelectTrigger>
-            <SelectContent className="bg-zinc-700 border-2 border-white/30 rounded-xl">
-              {years.map((year,idx) => {
-                return <SelectItem 
-                  key={`${idx}`} 
-                  value={year}
-                  className="text-white text-xs font-medium hover:bg-zinc-600 focus:bg-zinc-600 cursor-pointer"
-                >
-                  {year}
+          <div className="min-w-0 sm:flex-1">
+            <Select
+              value={filters.year || undefined}
+              onValueChange={(value) =>
+                update({ year: value === "All" ? "" : value })
+              }
+            >
+              <SelectTrigger className={triggerClass} aria-label="Filter by era">
+                <SelectValue placeholder="Any era">
+                  {yearLabel ?? "Any era"}
+                </SelectValue>
+              </SelectTrigger>
+              <SelectContent className={contentClass}>
+                <SelectItem value="All" className={itemClass}>
+                  Any era
                 </SelectItem>
-              })}
-            </SelectContent>
-          </Select>
-        </motion.div>
+                {yearOptions.map((option) => (
+                  <SelectItem
+                    key={option.value}
+                    value={option.value}
+                    className={itemClass}
+                  >
+                    {option.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
 
-        <motion.div id="showOnly"
-          whileHover={{ scale: 1.02 }}
-          transition={{ duration: 0.2 }}
-          className="w-full md:w-auto"
-        >
-          <Select onValueChange={(e) => handleShowOnly(e)}>
-            <SelectTrigger className="w-full md:min-w-[15em] text-white placeholder:text-white/50 bg-zinc-700/50 border-2 border-white/30 rounded-xl hover:border-white/60 transition-all duration-300">
-              <SelectValue placeholder="Show Only"/>
-            </SelectTrigger>
-            <SelectContent className="bg-zinc-700 border-2 border-white/30 rounded-xl">
-              {showOnly.map((s,idx) => {
-                return <SelectItem 
-                  key={`${idx}`} 
-                  value={s.toString()}
-                  className="text-white text-xs font-medium hover:bg-zinc-600 focus:bg-zinc-600 cursor-pointer"
-                >
-                  {s}
-                </SelectItem>
-              })}
-            </SelectContent>
-          </Select>
-        </motion.div>
+          <div className="col-span-2 min-w-0 sm:flex-1">
+            <Select
+              value={filters.showOnly}
+              onValueChange={(value) => update({ showOnly: value })}
+            >
+              <SelectTrigger className={triggerClass} aria-label="Number of results">
+                <SelectValue placeholder="All results">
+                  {limitLabel ?? "All results"}
+                </SelectValue>
+              </SelectTrigger>
+              <SelectContent className={contentClass}>
+                {showOnlyOptions.map((option) => (
+                  <SelectItem
+                    key={option.value}
+                    value={option.value}
+                    className={itemClass}
+                  >
+                    {option.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+        </div>
+
+        <div className="relative min-w-0 sm:flex-1 lg:w-60 lg:flex-none">
+          <Search
+            className="pointer-events-none absolute top-1/2 left-3 size-3.5 -translate-y-1/2 text-paper-dim/50"
+            strokeWidth={1.75}
+          />
+          <input
+            type="search"
+            value={filters.title}
+            onChange={(event) => update({ title: event.target.value })}
+            placeholder="Title includes…"
+            aria-label="Filter by title"
+            className="h-10 w-full rounded-xl border border-white/[0.08] bg-white/[0.03] pr-8 pl-9 text-[13px] text-paper transition-colors duration-200 placeholder:text-paper-dim/60 hover:border-white/20 focus:border-gold-300/40 focus:bg-white/[0.05] focus:outline-none"
+          />
+          {filters.title && (
+            <button
+              type="button"
+              onClick={() => update({ title: "" })}
+              aria-label="Clear title filter"
+              className="absolute top-1/2 right-2 flex size-5 -translate-y-1/2 items-center justify-center rounded-full text-paper-dim/70 transition hover:bg-white/10 hover:text-paper"
+            >
+              <X className="size-3" strokeWidth={2} />
+            </button>
+          )}
+        </div>
+
+        {hasActiveFilters && (
+          <button
+            type="button"
+            onClick={() => setFilters(defaultFilters)}
+            className="flex h-10 shrink-0 items-center justify-center gap-2 rounded-xl border border-white/[0.08] px-3 text-[12px] font-medium text-paper-dim transition-colors duration-200 hover:border-white/20 hover:bg-white/[0.04] hover:text-paper"
+          >
+            <RotateCcw className="size-3.5" strokeWidth={1.75} />
+            Reset
+          </button>
+        )}
       </div>
-      
-      
-      <motion.div id="title"
-        whileHover={{ scale: 1.02 }}
-        transition={{ duration: 0.2 }}
-        className="w-full md:w-auto col-span-3"
-      >
-        <Input 
-          className="text-white bg-zinc-700/50 border-2 border-white/30 rounded-xl hover:border-white/60 focus:border-white transition-all duration-300 placeholder:text-white/50 text-xs placeholder:text-xs md:placeholder:text-sm md:text-sm"
-          placeholder="Title includes..." 
-          value={filters.title} 
-          onChange={(e) => handleTitle(e)}
-        />
-      </motion.div> 
     </motion.div>
   )
 }

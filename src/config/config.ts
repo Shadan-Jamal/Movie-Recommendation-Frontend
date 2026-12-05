@@ -1,10 +1,27 @@
-interface Config {
-    server_url : string,
-    omdb_api : string,
+const devBaseUrl = (import.meta.env.VITE_SERVER_URL_DEV || "/api").replace(
+  /\/+$/,
+  "",
+)
+
+const prodBaseUrl = (import.meta.env.VITE_SERVER_URL_PROD || "").replace(
+  /\/+$/,
+  "",
+)
+
+const baseUrl = import.meta.env.DEV ? devBaseUrl : prodBaseUrl
+
+export function apiUrl(path: string): string {
+  if (!baseUrl) {
+    throw new Error(
+      "Backend URL is not configured. Set VITE_SERVER_URL_PROD in the frontend .env file.",
+    )
   }
-  const server_url = import.meta.env.MODE === "development" ? import.meta.env.VITE_SERVER_URL_DEV : import.meta.env.VITE_SERVER_URL_PROD;
-  const config: Config = {
-   server_url,
-   omdb_api : import.meta.env.VITE_OMDB_API,
-  };
-  export default config;
+  return `${baseUrl}/${path.replace(/^\/+/, "")}`
+}
+
+const config = {
+  omdb_api: import.meta.env.VITE_OMDB_API ?? "",
+  isProdBackendConfigured: Boolean(prodBaseUrl),
+}
+
+export default config

@@ -1,56 +1,70 @@
-import {motion,AnimatePresence} from "motion/react"
+import { AnimatePresence, motion } from "motion/react"
 import { useAppSelector } from "@/app/hooks"
+
+const easeOutExpo = [0.22, 1, 0.36, 1] as const
 
 export default function HeroHeader() {
   const { text } = useAppSelector((state) => state.input)
 
   return (
-    <AnimatePresence>
-        {text.length === 0 && (
-          <motion.div 
-            initial={{ opacity: 0, y: -50 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -200, transition: { type: "spring", bounce: 0.25, ease: "circIn", duration: 0.3 } }}
-            className="w-full min-h-[15em] max-h-[30em] md:min-h-[20em] md:max-h-[40em] flex justify-center items-center px-4 md:px-16 lg:px-32 bg-gradient-to-b from-zinc-700/30 to-transparent border-b bg-red border-slate-500/30"
-          >
-            <div className="max-w-6xl">
-              <div className="flex flex-col gap-6 text-center mt-3">
-              <motion.h1 
-                initial={{ scale: 0.8, opacity: 0 }}
-                animate={{ scale: 1, opacity: 1 }}
-                transition={{ delay: 0.2, duration: 0.6, ease: "easeOut" }}
-                className="text-white text-xl sm:text-3xl md:text-5xl lg:text-6xl font-bold tracking-tight bg-gradient-to-r from-white to-zinc-300 bg-clip-text"
-              >
-                Movie Matcher
-              </motion.h1>
-              <motion.p 
-                initial={{ y: 20, opacity: 0 }}
-                animate={{ y: 0, opacity: 1 }}
-                transition={{ delay: 0.4, duration: 0.6, ease: "easeOut" }}
-                className="text-justify text-white/90 text-[12px] sm:text-sm md:text-xl lg:text-2xl leading-relaxed max-w-5xl"
-              >
-                Lookup your favorite movies by describing the plot of the movie you're looking for.
-              </motion.p>
-              <motion.p 
-                initial={{ y: 20, opacity: 0 }}
-                animate={{ y: 0, opacity: 1 }}
-                transition={{ delay: 0.5, duration: 0.6, ease: "easeOut" }}
-                className="text-justify text-white/70 text-sm md:text-base lg:text-lg leading-relaxed max-w-xl md:max-w-4xl"
-              >
-                Movies will be within the range of 1990 to 2025. 
-                Even you can add some to the collection!
-              </motion.p>
-              </div>
-              <motion.div
-                initial={{ scale: 0 }}
-                animate={{ scale: 1 }}
-                transition={{ delay: 0.6, duration: 0.5, ease: "backOut" }}
-                className="flex justify-center gap-4 mt-4"
-              >
-              </motion.div>
-            </div>
-          </motion.div>
-        )}
+    <AnimatePresence initial={false}>
+      {text.length === 0 && (
+        <motion.section
+          key="hero"
+          initial={false}
+          animate={{ height: "auto", opacity: 1 }}
+          exit={{ height: 0, opacity: 0 }}
+          transition={{ duration: 0.5, ease: easeOutExpo }}
+          className="w-full overflow-hidden"
+        >
+          <div className="mx-auto flex w-full max-w-4xl flex-col items-center px-5 pt-14 pb-5 text-center sm:pt-20 sm:pb-7">
+            <motion.span
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6, ease: easeOutExpo }}
+              className="inline-flex items-center gap-2 rounded-full border border-gold-300/20 bg-gold-300/[0.05] px-3 py-1.5 text-[10px] font-medium uppercase tracking-[0.2em] text-gold-200"
+            >
+              <span className="relative flex size-1.5">
+                <span className="absolute inline-flex size-full animate-ping rounded-full bg-gold-300 opacity-60" />
+                <span className="relative inline-flex size-1.5 rounded-full bg-gold-300" />
+              </span>
+              Semantic film search
+            </motion.span>
+
+            <motion.h1
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.7, delay: 0.06, ease: easeOutExpo }}
+              className="mt-6 font-display text-[2.6rem] leading-[0.95] tracking-[-0.01em] text-balance text-paper sm:text-6xl md:text-[4.25rem]"
+            >
+              Find the film
+              <br className="hidden sm:block" />{" "}
+              <em className="italic text-gold-300">you can&rsquo;t name.</em>
+            </motion.h1>
+
+            <motion.p
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.7, delay: 0.14, ease: easeOutExpo }}
+              className="mt-5 max-w-xl text-sm leading-relaxed text-paper-dim text-balance sm:text-base"
+            >
+              Describe the plot you half-remember, or the mood you&rsquo;re
+              chasing. Results are ranked by meaning, not just keywords.
+            </motion.p>
+
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: 0.7, delay: 0.22 }}
+              className="mt-4 flex items-center gap-2 text-[11px] text-faint"
+            >
+              <span className="h-px w-6 bg-white/10" />
+              Films from 1990 to 2025
+              <span className="h-px w-6 bg-white/10" />
+            </motion.div>
+          </div>
+        </motion.section>
+      )}
     </AnimatePresence>
   )
 }
