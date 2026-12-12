@@ -29,11 +29,14 @@ class ApiError extends Error {
   }
 }
 
-const loadPoster = async (id?: string): Promise<string> => {
-  if (!id) return ""
+const loadPoster = async (
+  movie: Pick<Movie, "id" | "poster_url">,
+): Promise<string> => {
+  if (movie.poster_url) return movie.poster_url
+  if (!movie.id) return ""
   try {
     const response = await fetch(
-      apiUrl(`poster/${encodeURIComponent(id)}`),
+      apiUrl(`poster/${encodeURIComponent(movie.id)}`),
     )
     const contentType = response.headers.get("content-type") ?? ""
     if (!response.ok || !contentType.startsWith("image/")) return ""
@@ -95,7 +98,7 @@ export default function MovieCardSection() {
         const withPosters = await Promise.all(
           list.map(async (movie) => ({
             ...movie,
-            image_url: await loadPoster(movie?.id),
+            image_url: await loadPoster(movie),
           })),
         )
 

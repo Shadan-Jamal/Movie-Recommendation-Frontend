@@ -8,6 +8,7 @@ export type Movie = {
     year : string,
     duration : string,
     movie_link : string,
+    poster_url?: string,
     image_url : string,
 }
 

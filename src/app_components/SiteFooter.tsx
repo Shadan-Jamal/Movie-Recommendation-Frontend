@@ -7,7 +7,7 @@ export default function SiteFooter() {
           <span className="text-paper-dim">1990&ndash;2025</span>
         </p>
         <p>
-          Film data from <span className="text-paper-dim">OMDb</span> &middot;
+          Film data from <span className="text-paper-dim">TMDB</span> &middot;
           embeddings by <span className="text-paper-dim">Pinecone</span>
         </p>
       </div>
